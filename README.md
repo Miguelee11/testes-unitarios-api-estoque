@@ -25,6 +25,8 @@ Exercício de teste de caixa branca e TDD em uma API REST de estoque de cervejas
 | Aplicação (`BeerstockApplicationTests`) | 1 | Inicialização do Spring |
 | **Total** | **43** | |
 
+Resultado detalhado da última execução registrada: [RESULTADO-TESTES.md](RESULTADO-TESTES.md).
+
 ### Cenários por funcionalidade
 
 | Funcionalidade | Sucesso | Erro |
