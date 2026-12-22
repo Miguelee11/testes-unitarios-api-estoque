@@ -9,6 +9,9 @@ import one.digitalinnovation.beerstock.service.BeerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -25,6 +28,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.core.Is.is;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -287,5 +292,69 @@ public class BeerControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(asJsonString(quantityDTO)))
                 .andExpect(status().isNotFound());
+    }
+
+    // ----------------------------------- limites da quantidade: 1 a 100 (TDD)
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = {-20, 0, 101})
+    void whenPATCHIsCalledToIncrementWithQuantityOutOfRangeThenBadRequestStatusIsReturned(Integer quantity) throws Exception {
+        QuantityDTO quantityDTO = QuantityDTO.builder()
+                .quantity(quantity)
+                .build();
+
+        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_INCREMENT_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(asJsonString(quantityDTO)))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(beerService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 100})
+    void whenPATCHIsCalledToIncrementWithQuantityAtTheLimitsThenOKStatusIsReturned(Integer quantity) throws Exception {
+        QuantityDTO quantityDTO = QuantityDTO.builder()
+                .quantity(quantity)
+                .build();
+
+        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_INCREMENT_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(asJsonString(quantityDTO)))
+                .andExpect(status().isOk());
+
+        verify(beerService).increment(VALID_BEER_ID, quantity);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = {-20, 0, 101})
+    void whenPATCHIsCalledToDecrementWithQuantityOutOfRangeThenBadRequestStatusIsReturned(Integer quantity) throws Exception {
+        QuantityDTO quantityDTO = QuantityDTO.builder()
+                .quantity(quantity)
+                .build();
+
+        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_DECREMENT_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(asJsonString(quantityDTO)))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(beerService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 100})
+    void whenPATCHIsCalledToDecrementWithQuantityAtTheLimitsThenOKStatusIsReturned(Integer quantity) throws Exception {
+        QuantityDTO quantityDTO = QuantityDTO.builder()
+                .quantity(quantity)
+                .build();
+
+        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_DECREMENT_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(asJsonString(quantityDTO)))
+                .andExpect(status().isOk());
+
+        verify(beerService).decrement(VALID_BEER_ID, quantity);
     }
 }
