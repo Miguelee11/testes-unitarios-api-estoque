@@ -1,10 +1,10 @@
 # TDD — Limites da quantidade nas rotas de estoque
 
-**Status:** ✅ Concluído
-**Projeto:** testes-unitarios-api-estoque — **Tipo:** correção de defeito
-**Ferramentas:** Java 14, JUnit 5, Mockito e MockMvc
-**Data:** 22/12/2026
-**Conduzido com:** [prompt-tdd](https://github.com/Miguelee11/prompt-tdd)
+- **Status:** ✅ Concluído
+- **Projeto:** testes-unitarios-api-estoque — **Tipo:** correção de defeito
+- **Ferramentas:** Java 14, JUnit 5, Mockito e MockMvc
+- **Data:** 22/12/2026
+- **Conduzido com:** [prompt-tdd](https://github.com/Miguelee11/prompt-tdd)
 
 **Técnicas usadas**
 
