@@ -1,56 +1,56 @@
-<h2>Digital Innovation: Expert class - Desenvolvimento de testes unitários para validar uma API REST de gerenciamento de estoques de cerveja.</h2>
+# Testes unitários de uma API de estoque
 
-Nesta live coding, vamos aprender a testar, unitariamente, uma API REST para o gerenciamento de estoques de cerveja. Vamos desenvolver testes unitários para validar o nosso sistema de gerenciamento de estoques de cerveja, e também apresentar os principais conceitos e vantagens de criar testes unitários com JUnit e Mockito. Além disso, vamos também mostrar como desenvolver funcionalidades da nossa API através da prática do TDD.
+[![Testes](https://github.com/Miguelee11/testes-unitarios-api-estoque/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguelee11/testes-unitarios-api-estoque/actions/workflows/ci.yml)
 
-Durante a sessão, serão abordados os seguintes tópicos:
+Exercício de teste de caixa branca e TDD em uma API REST de estoque de cervejas, com **JUnit 5**, **Mockito**, **Hamcrest** e **MockMvc**.
 
-* Baixar um projeto através do Git para desenolver nossos testes unitários. 
-* Apresentação conceitual sobre testes: a pirâmide dos tipos de testes, e também a importância de cada tipo de teste durante o ciclo de desenvolvimento.
-* Foco nos testes unitários: mostrar o porque é importante o desenvolvimento destes tipos de testes como parte do ciclo de desenvolvimento de software.
-* Principais frameworks para testes unitários em Java: JUnit, Mockito e Hamcrest. 
-* Desenvolvimento de testes unitários para validação de funcionalides básicas: criação, listagem, consulta por nome e exclusão de cervejas.
-* TDD: apresentação e exemplo prático em 2 funcionaliades importantes: incremento e decremento do número de cervejas no estoque.
+> **Crédito:** o projeto base é de [rpeleias-v1/beer_api_digital_innovation_one](https://github.com/rpeleias-v1/beer_api_digital_innovation_one), feito para uma aula da Digital Innovation One (DIO). Este repositório é um fork com a minha resolução do exercício, feita com apoio do Claude Code.
 
-Para executar o projeto no terminal, digite o seguinte comando:
+## O que fiz neste fork
 
-```shell script
-mvn spring-boot:run 
+- **Saída de estoque (`decrement`):** implementei o método no serviço e a rota no controller, a partir dos testes que a aula deixava comentados.
+- **10 testes a mais em relação ao ponto de partida:** 5 no serviço e 5 no controller, incluindo os casos de erro.
+- **Correção de um teste:** o de lista vazia usava uma lista com um item. Agora ele verifica mesmo a resposta vazia.
+- **Verificações extras:** nos casos de erro, os testes confirmam que nada foi salvo ou excluído.
+- **Documentação:** rotas de entrada e saída descritas no Swagger e comentários explicando a estratégia dos testes.
+- **Execução automática:** os testes rodam no GitHub Actions a cada envio.
+
+## O que é testado
+
+| Camada | Testes | Como |
+|---|---|---|
+| Serviço (`BeerServiceTest`) | 16 | Regras de negócio, com o repositório simulado |
+| Controller (`BeerControllerTest`) | 14 | Rotas, status HTTP, JSON e validação, com o serviço simulado |
+| Aplicação (`BeerstockApplicationTests`) | 1 | Inicialização do Spring |
+
+### Cenários por funcionalidade
+
+| Funcionalidade | Sucesso | Erro |
+|---|---|---|
+| Cadastrar | Cerveja criada | Nome repetido, campo obrigatório ausente |
+| Buscar por nome | Encontrada | Não encontrada |
+| Listar | Com itens, vazia | |
+| Excluir | Excluída | Id inexistente |
+| Entrada de estoque | Quantidade somada | Acima do máximo, id inexistente |
+| Saída de estoque | Quantidade subtraída, estoque zerado | Abaixo de zero, id inexistente |
+
+## Como executar
+
+Requisitos: **Java 14** (o Lombok desta versão do projeto não funciona no Java 17 ou mais novo).
+
+```shell
+# Linux e macOS
+./mvnw clean test
+
+# Windows
+mvnw.cmd clean test
 ```
 
-Para executar a suíte de testes desenvolvida durante a live coding, basta executar o seguinte comando:
+Para subir a API: `./mvnw spring-boot:run` e abra `http://localhost:8080/api/v1/beers`.
 
-```shell script
-mvn clean test
-```
+## Limitação conhecida
 
-Após executar o comando acima, basta apenas abrir o seguinte endereço e visualizar a execução do projeto:
+A quantidade informada nas rotas de entrada e saída tem limite máximo, mas **não tem mínimo**. Pela leitura do código, um valor negativo passa pela validação: uma "entrada" de `-20` pode deixar o estoque negativo, e uma "saída" de `-100` pode ultrapassar o máximo.
 
-```
-http://localhost:8080/api/v1/beers
-```
-
-São necessários os seguintes pré-requisitos para a execução do projeto desenvolvido durante a aula:
-
-* Java 14 ou versões superiores.
-* Maven 3.6.3 ou versões superiores.
-* Intellj IDEA Community Edition ou sua IDE favorita.
-* Controle de versão GIT instalado na sua máquina.
-* Muita vontade de aprender e compartilhar conhecimento :)
-
-Abaixo, seguem links bem bacanas, sobre tópicos mencionados durante a aula:
-
-* [SDKMan! para gerenciamento e instalação do Java e Maven](https://sdkman.io/)
-* [Referência do Intellij IDEA Community, para download](https://www.jetbrains.com/idea/download)
-* [Palheta de atalhos de comandos do Intellij](https://resources.jetbrains.com/storage/products/intellij-idea/docs/IntelliJIDEA_ReferenceCard.pdf)
-* [Site oficial do Spring](https://spring.io/)
-* [Site oficial JUnit 5](https://junit.org/junit5/docs/current/user-guide/)
-* [Site oficial Mockito](https://site.mockito.org/)
-* [Site oficial Hamcrest](http://hamcrest.org/JavaHamcrest/)
-* [Referências - testes em geral com o Spring Boot](https://www.baeldung.com/spring-boot-testing)
-* [Referência para o padrão arquitetural REST](https://restfulapi.net/)
-* [Referência pirâmide de testes - Martin Fowler](https://martinfowler.com/articles/practical-test-pyramid.html#TheImportanceOftestAutomation)
-
-[Neste link](https://drive.google.com/file/d/1KPh19mvyKirorOI-UsEYHKkmZpet3Ks6/view?usp=sharing), seguem os slides apresentados como o roteiro utilizado para o desenvolvimento do projeto da nossa sessão.
-
-
-
+- **Correção sugerida:** adicionar `@Min(1)` ao campo `quantity` de `QuantityDTO`.
+- **Testes sugeridos:** quantidade zero e negativa nas duas rotas, com resposta `400`.
