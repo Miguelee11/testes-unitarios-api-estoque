@@ -18,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.json.MappingJackson2JsonView;
 
@@ -300,13 +301,7 @@ public class BeerControllerTest {
     @NullSource
     @ValueSource(ints = {-20, 0, 101})
     void whenPATCHIsCalledToIncrementWithQuantityOutOfRangeThenBadRequestStatusIsReturned(Integer quantity) throws Exception {
-        QuantityDTO quantityDTO = QuantityDTO.builder()
-                .quantity(quantity)
-                .build();
-
-        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_INCREMENT_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(asJsonString(quantityDTO)))
+        patchQuantity(BEER_API_SUBPATH_INCREMENT_URL, quantity)
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(beerService);
@@ -315,13 +310,7 @@ public class BeerControllerTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 100})
     void whenPATCHIsCalledToIncrementWithQuantityAtTheLimitsThenOKStatusIsReturned(Integer quantity) throws Exception {
-        QuantityDTO quantityDTO = QuantityDTO.builder()
-                .quantity(quantity)
-                .build();
-
-        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_INCREMENT_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(asJsonString(quantityDTO)))
+        patchQuantity(BEER_API_SUBPATH_INCREMENT_URL, quantity)
                 .andExpect(status().isOk());
 
         verify(beerService).increment(VALID_BEER_ID, quantity);
@@ -331,13 +320,7 @@ public class BeerControllerTest {
     @NullSource
     @ValueSource(ints = {-20, 0, 101})
     void whenPATCHIsCalledToDecrementWithQuantityOutOfRangeThenBadRequestStatusIsReturned(Integer quantity) throws Exception {
-        QuantityDTO quantityDTO = QuantityDTO.builder()
-                .quantity(quantity)
-                .build();
-
-        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_DECREMENT_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(asJsonString(quantityDTO)))
+        patchQuantity(BEER_API_SUBPATH_DECREMENT_URL, quantity)
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(beerService);
@@ -346,15 +329,19 @@ public class BeerControllerTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 100})
     void whenPATCHIsCalledToDecrementWithQuantityAtTheLimitsThenOKStatusIsReturned(Integer quantity) throws Exception {
+        patchQuantity(BEER_API_SUBPATH_DECREMENT_URL, quantity)
+                .andExpect(status().isOk());
+
+        verify(beerService).decrement(VALID_BEER_ID, quantity);
+    }
+
+    private ResultActions patchQuantity(String subpath, Integer quantity) throws Exception {
         QuantityDTO quantityDTO = QuantityDTO.builder()
                 .quantity(quantity)
                 .build();
 
-        mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + BEER_API_SUBPATH_DECREMENT_URL)
+        return mockMvc.perform(patch(BEER_API_URL_PATH + "/" + VALID_BEER_ID + subpath)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(asJsonString(quantityDTO)))
-                .andExpect(status().isOk());
-
-        verify(beerService).decrement(VALID_BEER_ID, quantity);
+                .content(asJsonString(quantityDTO)));
     }
 }
